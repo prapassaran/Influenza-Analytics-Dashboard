@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Influenza Analytics Dashboard 2025</title>
+<link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<style>
+:root{--bg:#070b18;--card:rgba(255,255,255,.055);--bd:rgba(255,255,255,.1);--tx:#e8edf7;--mu:#8e9bb8;--cy:#22d3ee;--vi:#a78bfa;--pk:#f472b6;--am:#fbbf24;--em:#34d399;--rd:#fb7185}
+*{box-sizing:border-box;margin:0}
+html{scroll-behavior:smooth}
+body{font-family:'Prompt','Sarabun',system-ui,sans-serif;background:var(--bg);color:var(--tx);min-height:100vh;
+background-image:radial-gradient(900px 500px at 8% -8%,rgba(34,211,238,.22),transparent 60%),radial-gradient(800px 500px at 100% 0,rgba(167,139,250,.25),transparent 60%),radial-gradient(700px 600px at 50% 110%,rgba(244,114,182,.14),transparent 60%);background-attachment:fixed}
+.wrap{max-width:1440px;margin:auto;padding:22px 20px 50px}
+header{display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:space-between;margin-bottom:18px}
+.brand{display:flex;gap:14px;align-items:center}
+.logo{width:56px;height:56px;border-radius:16px;display:grid;place-items:center;font-size:28px;background:linear-gradient(135deg,var(--cy),var(--vi) 60%,var(--pk));box-shadow:0 8px 30px rgba(124,92,255,.45)}
+h1{font-size:clamp(20px,2.6vw,30px);font-weight:700;letter-spacing:.2px;background:linear-gradient(90deg,#fff,#a5f3fc 50%,#c4b5fd);-webkit-background-clip:text;background-clip:text;color:transparent}
+.sub{color:var(--mu);font-size:13px;margin-top:2px}
+.acts{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.btn{border:1px solid var(--bd);background:var(--card);color:var(--tx);padding:10px 16px;border-radius:12px;font:500 14px 'Prompt',sans-serif;cursor:pointer;transition:.2s;backdrop-filter:blur(10px);display:inline-flex;gap:8px;align-items:center}
+.btn:hover{transform:translateY(-2px);border-color:rgba(255,255,255,.3)}
+.btn.pri{background:linear-gradient(135deg,#06b6d4,#7c3aed);border:0;box-shadow:0 8px 24px rgba(99,102,241,.45)}
+.btn.danger{color:#fecdd3}
+.btn[disabled]{opacity:.5;pointer-events:none}
+.pill{font-size:12px;padding:6px 12px;border-radius:99px;border:1px solid var(--bd);background:var(--card);color:var(--mu)}
+.pill.on{color:#a7f3d0;border-color:rgba(52,211,153,.5);background:rgba(52,211,153,.1)}
+.filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;padding:14px;border-radius:18px;background:var(--card);border:1px solid var(--bd);backdrop-filter:blur(14px);margin-bottom:18px;align-items:end}
+.filters label{font-size:11px;color:var(--mu);display:block;margin-bottom:5px;text-transform:uppercase;letter-spacing:.8px}
+select,input[type=text],input[type=password]{width:100%;background:rgba(7,11,24,.7);color:var(--tx);border:1px solid var(--bd);border-radius:10px;padding:9px 10px;font:14px 'Prompt',sans-serif;outline:0}
+select:focus,input:focus{border-color:var(--cy)}
+option{background:#0d1328}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px;margin-bottom:18px}
+.kpi{position:relative;overflow:hidden;padding:18px;border-radius:20px;background:var(--card);border:1px solid var(--bd);backdrop-filter:blur(14px);transition:.25s}
+.kpi:hover{transform:translateY(-4px);box-shadow:0 14px 40px rgba(0,0,0,.4)}
+.kpi:before{content:"";position:absolute;inset:0 0 auto 0;height:3px;background:var(--g)}
+.kpi:after{content:"";position:absolute;right:-30px;top:-30px;width:110px;height:110px;border-radius:50%;background:var(--g);opacity:.16;filter:blur(6px)}
+.kpi .ic{font-size:22px}.kpi .l{color:var(--mu);font-size:13px;margin-top:6px}
+.kpi .v{font-size:32px;font-weight:700;margin-top:2px;letter-spacing:-.5px}.kpi .s{font-size:12px;color:var(--mu);margin-top:2px}
+.grid{display:grid;grid-template-columns:repeat(12,1fr);gap:16px}
+.card{padding:18px;border-radius:20px;background:var(--card);border:1px solid var(--bd);backdrop-filter:blur(14px);min-width:0}
+.card h3{font-size:15px;font-weight:600;margin-bottom:2px}.card .hs{font-size:12px;color:var(--mu);margin-bottom:10px}
+.ch{position:relative;height:270px}
+.c12{grid-column:span 12}.c8{grid-column:span 8}.c6{grid-column:span 6}.c4{grid-column:span 4}.c3{grid-column:span 3}
+@media(max-width:1000px){.c8,.c6,.c4,.c3{grid-column:span 12}}
+@media(min-width:1001px) and (max-width:1200px){.c4{grid-column:span 6}}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{color:var(--mu);font-weight:500;text-align:left;padding:9px 10px;border-bottom:1px solid var(--bd);white-space:nowrap}
+td{padding:8px 10px;border-bottom:1px solid rgba(255,255,255,.05);white-space:nowrap}
+tr:hover td{background:rgba(255,255,255,.04)}
+.tw{overflow-x:auto}
+.b{padding:3px 10px;border-radius:99px;font-size:12px}
+.b.น้อย{background:rgba(52,211,153,.15);color:#6ee7b7}.b.ปานกลาง{background:rgba(251,191,36,.15);color:#fde68a}.b.มาก{background:rgba(251,113,133,.18);color:#fda4af}
+.pg{display:flex;gap:10px;align-items:center;justify-content:space-between;margin-top:12px;color:var(--mu);font-size:13px;flex-wrap:wrap}
+.empty{text-align:center;padding:80px 20px;border-radius:24px;border:2px dashed var(--bd);background:var(--card)}
+.empty .big{font-size:64px}.empty h2{margin:10px 0 6px}.empty p{color:var(--mu);margin-bottom:18px}
+.modal{position:fixed;inset:0;background:rgba(3,6,15,.75);backdrop-filter:blur(8px);display:none;place-items:center;z-index:50;padding:16px}
+.modal.show{display:grid}
+.box{width:min(480px,100%);background:linear-gradient(160deg,#121936,#0b1024);border:1px solid var(--bd);border-radius:24px;padding:26px;box-shadow:0 30px 80px rgba(0,0,0,.6);animation:pop .25s}
+@keyframes pop{from{transform:scale(.94);opacity:0}}
+.box h2{font-size:20px;margin-bottom:4px}.box p.d{color:var(--mu);font-size:13px;margin-bottom:16px}
+.fld{margin-bottom:12px}.fld label{font-size:12px;color:var(--mu);display:block;margin-bottom:5px}
+.row{display:flex;gap:10px;justify-content:flex-end;margin-top:16px}
+.drop{border:2px dashed rgba(255,255,255,.25);border-radius:16px;padding:28px 14px;text-align:center;cursor:pointer;transition:.2s;margin-bottom:12px}
+.drop:hover,.drop.dg{border-color:var(--cy);background:rgba(34,211,238,.07)}
+.bar{height:8px;border-radius:9px;background:rgba(255,255,255,.1);overflow:hidden;margin-top:10px;display:none}.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--cy),var(--vi));transition:.3s}
+.msg{font-size:13px;margin-top:8px;color:var(--mu);min-height:18px}.msg.err{color:var(--rd)}.msg.ok{color:var(--em)}
+#toast{position:fixed;bottom:24px;left:50%;transform:translate(-50%,30px);opacity:0;background:#111936;border:1px solid var(--bd);padding:12px 20px;border-radius:14px;z-index:99;transition:.3s;font-size:14px}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+#load{position:fixed;inset:0;display:grid;place-items:center;background:var(--bg);z-index:80;transition:.5s}
+.sp{width:48px;height:48px;border-radius:50%;border:4px solid rgba(255,255,255,.12);border-top-color:var(--cy);animation:r 1s linear infinite}@keyframes r{to{transform:rotate(360deg)}}
+footer{text-align:center;color:var(--mu);font-size:12px;margin-top:26px}
+</style>
+</head>
+<body>
+<div id="load"><div style="text-align:center"><div class="sp" style="margin:auto"></div><p style="margin-top:14px;color:var(--mu)">กำลังโหลดข้อมูล…</p></div></div>
+<div class="wrap">
+<header>
+ <div class="brand"><div class="logo">🦠</div><div><h1>Influenza Analytics Dashboard</h1><div class="sub" id="meta">ข้อมูลผู้ป่วยไข้หวัดใหญ่ ปี 2025</div></div></div>
+ <div class="acts">
+  <span class="pill" id="adm">👤 ผู้เยี่ยมชม</span>
+  <button class="btn" id="bRef">⟳ รีเฟรช</button>
+  <button class="btn" id="bLogin">🔐 เข้าสู่ระบบ Admin</button>
+  <button class="btn pri" id="bImp" style="display:none">⬆ นำเข้าไฟล์ Excel</button>
+  <button class="btn danger" id="bOut" style="display:none">ออกจากระบบ</button>
+ </div>
+</header>
+
+<div id="app">
+<section class="filters">
+ <div><label>เดือน</label><select id="f_month"></select></div>
+ <div><label>เพศ</label><select id="f_sex"></select></div>
+ <div><label>พื้นที่บริการ</label><select id="f_area"></select></div>
+ <div><label>สิทธิการรักษา</label><select id="f_rights"></select></div>
+ <div><label>ความรุนแรง</label><select id="f_sev"></select></div>
+ <div><button class="btn" id="bReset" style="width:100%;justify-content:center">ล้างตัวกรอง</button></div>
+</section>
+<section class="kpis" id="kpis"></section>
+<section class="grid">
+ <div class="card c8"><h3>แนวโน้มผู้ป่วยรายเดือน</h3><div class="hs">จำนวนระเบียนตามเดือนรับบริการ</div><div class="ch"><canvas id="ch_month"></canvas></div></div>
+ <div class="card c4"><h3>ความรุนแรง</h3><div class="hs">สัดส่วนตามระดับ</div><div class="ch"><canvas id="ch_sev"></canvas></div></div>
+ <div class="card c4"><h3>กลุ่มอายุ</h3><div class="hs">จำนวนผู้ป่วยแยกช่วงอายุ</div><div class="ch"><canvas id="ch_age"></canvas></div></div>
+ <div class="card c4"><h3>เพศ</h3><div class="hs">สัดส่วนชาย / หญิง</div><div class="ch"><canvas id="ch_sex"></canvas></div></div>
+ <div class="card c4"><h3>ผลลัพธ์การรักษา</h3><div class="hs">จำหน่าย / ส่งต่อ / เสียชีวิต</div><div class="ch"><canvas id="ch_out"></canvas></div></div>
+ <div class="card c6"><h3>สิทธิการรักษา</h3><div class="hs">จำนวนผู้ป่วยตามสิทธิ</div><div class="ch"><canvas id="ch_rights"></canvas></div></div>
+ <div class="card c6"><h3>อัตราภาวะแทรกซ้อน (%) ตามความรุนแรง</h3><div class="hs">เปรียบเทียบความเสี่ยงระหว่างระดับ</div><div class="ch"><canvas id="ch_comp"></canvas></div></div>
+ <div class="card c4"><h3>เวรประเมิน</h3><div class="hs">เช้า / บ่าย / ดึก</div><div class="ch"><canvas id="ch_shift"></canvas></div></div>
+ <div class="card c4"><h3>กระบวนการดูแล</h3><div class="hs">ครบ / ไม่ครบ</div><div class="ch"><canvas id="ch_proc"></canvas></div></div>
+ <div class="card c4"><h3>ตัวชี้วัดทางคลินิกตามระดับ</h3><div class="hs">อุณหภูมิ และ SpO₂ เฉลี่ย</div><div class="tw"><table id="clin"></table></div></div>
+ <div class="card c12"><h3>ตารางข้อมูลผู้ป่วย</h3><div class="hs">ค้นหาและเลื่อนดูระเบียนตามตัวกรอง</div>
+  <input type="text" id="q" placeholder="🔎 ค้นหา รหัส / เพศ / สิทธิ / ผลลัพธ์ ..." style="max-width:380px;margin-bottom:12px">
+  <div class="tw"><table id="tbl"></table></div>
+  <div class="pg"><span id="pinfo"></span><span><button class="btn" id="pp">‹ ก่อนหน้า</button> <button class="btn" id="pn">ถัดไป ›</button></span></div></div>
+</section>
+</div>
+
+<div class="empty" id="empty" style="display:none"><div class="big">📭</div><h2>ยังไม่มีข้อมูลในระบบ</h2><p>ผู้ดูแลระบบ (Admin) ต้องเข้าสู่ระบบและนำเข้าไฟล์ Excel เพื่อเริ่มต้นใช้งาน<br>ระบบจะสร้าง Google Sheet ให้อัตโนมัติเมื่อนำเข้าครั้งแรก</p></div>
+<footer id="foot">Influenza Analytics · Google Apps Script + Google Sheets</footer>
+</div>
+
+<div class="modal" id="mLogin"><div class="box"><h2>🔐 เข้าสู่ระบบผู้ดูแล</h2><p class="d">เฉพาะ Admin เท่านั้นที่นำเข้าข้อมูลได้</p>
+ <div class="fld"><label>ชื่อผู้ใช้</label><input type="text" id="lu" autocomplete="username"></div>
+ <div class="fld"><label>รหัสผ่าน</label><input type="password" id="lp" autocomplete="current-password"></div>
+ <div class="msg" id="lmsg"></div>
+ <div class="row"><button class="btn" data-close>ยกเลิก</button><button class="btn pri" id="lgo">เข้าสู่ระบบ</button></div></div></div>
+
+<div class="modal" id="mImp"><div class="box" style="width:min(540px,100%)"><h2>⬆ นำเข้าข้อมูลจาก Excel</h2><p class="d">ระบบอ่านชีท “ข้อมูลสำหรับ Dashboard” แล้วบันทึกลง Google Sheet</p>
+ <div class="drop" id="drop"><div style="font-size:38px">📂</div><div id="dtxt">ลากไฟล์ .xlsx มาวาง หรือคลิกเพื่อเลือกไฟล์</div></div>
+ <input type="file" id="file" accept=".xlsx,.xls" hidden>
+ <div class="fld"><label>รูปแบบการนำเข้า</label><select id="mode"><option value="replace">แทนที่ข้อมูลเดิมทั้งหมด</option><option value="append">เพิ่มต่อท้าย (ข้ามรหัสผู้ป่วยที่ซ้ำ)</option></select></div>
+ <div class="bar" id="bar"><i></i></div><div class="msg" id="imsg"></div>
+ <div class="row"><button class="btn" data-close>ปิด</button><button class="btn pri" id="igo" disabled>นำเข้าข้อมูล</button></div></div></div>
+<div id="toast"></div>
+
+<script>
+const WEB_URL='https://script.google.com/macros/s/AKfycby6zOUZQTeHFq9TIF1Lg83QnN7mhQXDhT5WLhg77CVaMhxJzJwlPw3TB2MRk20O8DZg/exec';
+const SAMPLE=null;
+const COLS=['id','age','sex','date','area','rights','sev','temp','spo2','shift','proc','comp','los','out','readm'];
+const MN=['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
+const SEVS=['น้อย','ปานกลาง','มาก'],AGS=['0–17','18–39','40–64','65 ปีขึ้นไป'];
+const P=['#22d3ee','#a78bfa','#f472b6','#fbbf24','#34d399','#fb7185','#60a5fa'];
+const $=s=>document.querySelector(s),nf=n=>Number(n).toLocaleString('th-TH'),fx=(n,d=1)=>isFinite(n)?Number(n).toLocaleString('th-TH',{minimumFractionDigits:d,maximumFractionDigits:d}):'–';
+const GAS=typeof google!=='undefined'&&google.script&&google.script.run;
+let ALL=[],DATA=[],token=null,pending=null,page=0,charts={};
+const F={month:'',sex:'',area:'',rights:'',sev:''};
+
+function gs(fn,...a){
+ if(GAS)return new Promise((ok,no)=>google.script.run.withSuccessHandler(ok).withFailureHandler(e=>no(new Error(e.message||e)))[fn](...a));
+ if(!WEB_URL)return Promise.reject(new Error('ยังไม่ได้ตั้งค่า WEB_URL'));
+ return fetch(WEB_URL,{method:'POST',redirect:'follow',body:JSON.stringify({fn,args:a})}).then(r=>r.text()).then(s=>{let j;try{j=JSON.parse(s);}catch(e){throw new Error('เซิร์ฟเวอร์ตอบกลับผิดรูปแบบ – ตรวจว่า Deploy เป็น New version แล้ว และตั้งค่า Who has access = Anyone');}if(j.error)throw new Error(j.error);return j.result;});}
+function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('show');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('show'),3200);}
+const mlabel=m=>MN[+m.slice(5)-1]+' '+m.slice(0,4);
+
+function prep(rows){return rows.map(r=>{const o={};COLS.forEach((c,i)=>o[c]=r[i]);['age','temp','spo2','los'].forEach(k=>o[k]=+o[k]);o.date=String(o.date).slice(0,10);o.month=o.date.slice(0,7);o.readm=o.readm==null?'':String(o.readm);o.ag=o.age<=17?AGS[0]:o.age<=39?AGS[1]:o.age<=64?AGS[2]:AGS[3];return o;});}
+const uniq=(k,ord)=>{const s=[...new Set(ALL.map(r=>r[k]))];return ord?ord.filter(x=>s.includes(x)).concat(s.filter(x=>!ord.includes(x))):s.sort();};
+function fillFilters(){const m={month:[...uniq('month')].sort(),sex:uniq('sex'),area:uniq('area'),rights:uniq('rights'),sev:uniq('sev',SEVS)};const t={month:'ทุกเดือน',sex:'ทั้งหมด',area:'ทั้งหมด',rights:'ทั้งหมด',sev:'ทั้งหมด'};
+ for(const k in m){const el=$('#f_'+k);el.innerHTML=`<option value="">${t[k]}</option>`+m[k].map(v=>`<option value="${v}">${k==='month'?mlabel(v):v}</option>`).join('');el.value=F[k];el.onchange=()=>{F[k]=el.value;page=0;render();};}}
+function apply(){DATA=ALL.filter(r=>Object.keys(F).every(k=>!F[k]||r[k]===F[k]));}
+function cnt(k,ord){const m={};DATA.forEach(r=>m[r[k]]=(m[r[k]]||0)+1);let l=Object.keys(m);l=ord?ord.filter(x=>x in m).concat(l.filter(x=>!ord.includes(x))):l.sort((a,b)=>m[b]-m[a]);return[l,l.map(x=>m[x])];}
+const avg=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:NaN;
+
+function kpis(){const n=DATA.length,el=DATA.filter(r=>r.readm!==''),pc=(a,b)=>b?a/b*100:NaN;
+ const K=[['🧑‍⚕️','ระเบียนผู้ป่วย',nf(n),'ตามตัวกรองปัจจุบัน','#22d3ee,#3b82f6'],
+ ['🎂','อายุเฉลี่ย (ปี)',fx(avg(DATA.map(r=>r.age))),'อายุ 65+ = '+fx(pc(DATA.filter(r=>r.age>=65).length,n))+'%','#a78bfa,#6366f1'],
+ ['⚠️','มีภาวะแทรกซ้อน',fx(pc(DATA.filter(r=>r.comp==='มี').length,n))+'%',nf(DATA.filter(r=>r.comp==='มี').length)+' ราย','#fbbf24,#f97316'],
+ ['🔁','กลับมาใน 30 วัน',fx(pc(el.filter(r=>r.readm==='ใช่').length,el.length))+'%','จากผู้เข้าเกณฑ์ '+nf(el.length)+' ราย','#f472b6,#ec4899'],
+ ['🔴','ความรุนแรง “มาก”',fx(pc(DATA.filter(r=>r.sev==='มาก').length,n))+'%',nf(DATA.filter(r=>r.sev==='มาก').length)+' ราย','#fb7185,#ef4444'],
+ ['🫁','SpO₂ เฉลี่ย',fx(avg(DATA.map(r=>r.spo2)))+'%','อุณหภูมิเฉลี่ย '+fx(avg(DATA.map(r=>r.temp)))+' °C','#34d399,#10b981'],
+ ['🛏️','ระยะเวลารับบริการ',fx(avg(DATA.map(r=>r.los)))+' วัน','ค่าเฉลี่ยต่อราย','#60a5fa,#06b6d4'],
+ ['🕊️','เสียชีวิต / ส่งต่อ',nf(DATA.filter(r=>r.out==='เสียชีวิต').length)+' / '+nf(DATA.filter(r=>r.out==='ส่งต่อ').length),'ผลลัพธ์รายงานในชุดข้อมูล','#c084fc,#8b5cf6']];
+ $('#kpis').innerHTML=K.map(k=>`<div class="kpi" style="--g:linear-gradient(135deg,${k[4]})"><div class="ic">${k[0]}</div><div class="l">${k[1]}</div><div class="v">${k[2]}</div><div class="s">${k[3]}</div></div>`).join('');}
+
+Chart.defaults.color='#9fb0cf';Chart.defaults.font.family="'Prompt',sans-serif";Chart.defaults.borderColor='rgba(255,255,255,.07)';
+function mk(id,type,labels,data,opt={}){const col=opt.col||P,ds={label:opt.lab||'จำนวน',data};
+ if(type==='line'){ds.borderColor=P[0];ds.tension=.4;ds.fill=true;ds.pointRadius=4;ds.pointBackgroundColor='#fff';ds.backgroundColor=c=>{const g=c.chart.ctx.createLinearGradient(0,0,0,260);g.addColorStop(0,'rgba(34,211,238,.45)');g.addColorStop(1,'rgba(34,211,238,0)');return g;};}
+ else{ds.backgroundColor=col;ds.borderWidth=type==='doughnut'?0:0;ds.borderRadius=type==='bar'?8:0;}
+ if(charts[id]){const c=charts[id];c.data.labels=labels;c.data.datasets[0].data=data;c.update();return;}
+ charts[id]=new Chart($('#'+id),{type,data:{labels,datasets:[ds]},options:{responsive:true,maintainAspectRatio:false,cutout:'66%',animation:{duration:700},
+  plugins:{legend:{display:type==='doughnut',position:'bottom',labels:{usePointStyle:true,padding:14}},tooltip:{backgroundColor:'#0d1328',borderColor:'rgba(255,255,255,.15)',borderWidth:1,padding:10,callbacks:opt.tip?{label:c=>' '+opt.tip(c.parsed.y??c.parsed)}:{}}},
+  scales:type==='doughnut'?{}:{x:{grid:{display:false}},y:{beginAtZero:true,ticks:opt.yt?{callback:opt.yt}:{}}}}});}
+function charts_(){
+ const mm=cnt('month');const ml=[...mm[0]].sort();const mv=ml.map(m=>DATA.filter(r=>r.month===m).length);mk('ch_month','line',ml.map(mlabel),mv);
+ let c=cnt('sev',SEVS);mk('ch_sev','doughnut',...c,{col:['#34d399','#fbbf24','#fb7185']});
+ c=cnt('ag',AGS);mk('ch_age','bar',...c,{col:['#22d3ee','#60a5fa','#a78bfa','#f472b6']});
+ c=cnt('sex');mk('ch_sex','doughnut',...c,{col:['#60a5fa','#f472b6']});
+ c=cnt('out');mk('ch_out','doughnut',...c,{col:['#34d399','#fbbf24','#fb7185']});
+ c=cnt('rights');mk('ch_rights','bar',...c);
+ const sl=SEVS.filter(s=>DATA.some(r=>r.sev===s));mk('ch_comp','bar',sl,sl.map(s=>{const a=DATA.filter(r=>r.sev===s);return a.length?+(a.filter(r=>r.comp==='มี').length/a.length*100).toFixed(1):0;}),{col:['#34d399','#fbbf24','#fb7185'],lab:'% ภาวะแทรกซ้อน',tip:v=>v+'%',yt:v=>v+'%'});
+ c=cnt('shift',['เช้า','บ่าย','ดึก']);mk('ch_shift','bar',...c,{col:['#fbbf24','#fb923c','#6366f1']});
+ c=cnt('proc');mk('ch_proc','doughnut',...c,{col:['#34d399','#fb7185']});}
+function clin(){$('#clin').innerHTML='<tr><th>ระดับ</th><th>จำนวน</th><th>Temp °C</th><th>SpO₂ %</th></tr>'+SEVS.map(s=>{const a=DATA.filter(r=>r.sev===s);return `<tr><td><span class="b ${s}">${s}</span></td><td>${nf(a.length)}</td><td>${fx(avg(a.map(r=>r.temp)),2)}</td><td>${fx(avg(a.map(r=>r.spo2)),2)}</td></tr>`}).join('');}
+function table(){const q=$('#q').value.trim().toLowerCase(),R=q?DATA.filter(r=>Object.values(r).join(' ').toLowerCase().includes(q)):DATA,ps=12,tp=Math.max(1,Math.ceil(R.length/ps));page=Math.min(page,tp-1);
+ $('#tbl').innerHTML='<tr><th>รหัส</th><th>อายุ</th><th>เพศ</th><th>วันที่</th><th>พื้นที่</th><th>สิทธิ</th><th>ความรุนแรง</th><th>Temp</th><th>SpO₂</th><th>ภาวะแทรกซ้อน</th><th>ผลลัพธ์</th></tr>'+R.slice(page*ps,page*ps+ps).map(r=>`<tr><td>${r.id}</td><td>${r.age}</td><td>${r.sex}</td><td>${r.date}</td><td>${r.area}</td><td>${r.rights}</td><td><span class="b ${r.sev}">${r.sev}</span></td><td>${r.temp}</td><td>${r.spo2}</td><td>${r.comp}</td><td>${r.out}</td></tr>`).join('');
+ $('#pinfo').textContent=`แสดง ${nf(Math.min(R.length,page*ps+1))}–${nf(Math.min(R.length,page*ps+ps))} จาก ${nf(R.length)} รายการ · หน้า ${page+1}/${tp}`;$('#pp').disabled=page<=0;$('#pn').disabled=page>=tp-1;}
+function render(){apply();kpis();charts_();clin();table();}
+$('#q').oninput=()=>{page=0;table();};$('#pp').onclick=()=>{page--;table();};$('#pn').onclick=()=>{page++;table();};
+$('#bReset').onclick=()=>{Object.keys(F).forEach(k=>F[k]='');fillFilters();page=0;render();};
+
+function setData(rows,meta){ALL=prep(rows);const has=ALL.length>0;$('#app').style.display=has?'':'none';$('#empty').style.display=has?'none':'';
+ if(has){fillFilters();render();}
+ const d=meta&&meta.updated?new Date(meta.updated).toLocaleString('th-TH'):'';
+ $('#meta').textContent=has?`ข้อมูล ${nf(ALL.length)} ระเบียน`+(d?` · อัปเดตล่าสุด ${d}`:'')+(meta&&meta.file?` · ${meta.file}`:''):'ยังไม่มีข้อมูล';}
+async function load(){try{const r=await gs('getData');setData(r.rows,r.meta);}
+ catch(e){if(SAMPLE){setData(SAMPLE,{});$('#meta').textContent+=' · โหมดตัวอย่าง (เชื่อมต่อ GAS ไม่ได้)';}else setData([],{});toast('โหลดข้อมูลไม่สำเร็จ: '+e.message);}$('#load').style.opacity=0;setTimeout(()=>$('#load').remove(),500);}
+$('#bRef').onclick=async()=>{await load0();};async function load0(){try{const r=await gs('getData');setData(r.rows,r.meta);toast('รีเฟรชข้อมูลแล้ว');}catch(e){toast(e.message);}}
+
+/* Admin */
+const show=m=>$(m).classList.add('show'),hide=m=>$(m).classList.remove('show');
+document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>hide('#'+b.closest('.modal').id));
+function adminUI(){const on=!!token;$('#adm').textContent=on?'🛡️ Admin':'👤 ผู้เยี่ยมชม';$('#adm').classList.toggle('on',on);$('#bLogin').style.display=on?'none':'';$('#bImp').style.display=on?'':'none';$('#bOut').style.display=on?'':'none';}
+$('#bLogin').onclick=()=>{$('#lmsg').textContent='';show('#mLogin');$('#lu').focus();};
+$('#lp').onkeydown=e=>{if(e.key==='Enter')$('#lgo').click();};
+$('#lgo').onclick=async()=>{const m=$('#lmsg');m.className='msg';m.textContent='กำลังตรวจสอบ…';try{const r=await gs('login',$('#lu').value.trim(),$('#lp').value);
+ if(r.ok){token=r.token;$('#lp').value='';hide('#mLogin');adminUI();toast('เข้าสู่ระบบ Admin สำเร็จ');if(pending){pending();pending=null;}}else{m.className='msg err';m.textContent=r.msg;}}catch(e){m.className='msg err';m.textContent=e.message;}};
+$('#bOut').onclick=async()=>{try{await gs('logout',token);}catch(e){}token=null;adminUI();toast('ออกจากระบบแล้ว');};
+$('#bImp').onclick=()=>{$('#imsg').textContent='';show('#mImp');};
+
+/* Import */
+let rowsIn=null,fname='';
+$('#drop').onclick=()=>$('#file').click();
+['dragover','dragenter'].forEach(e=>$('#drop').addEventListener(e,ev=>{ev.preventDefault();$('#drop').classList.add('dg');}));
+['dragleave','drop'].forEach(e=>$('#drop').addEventListener(e,ev=>{ev.preventDefault();$('#drop').classList.remove('dg');}));
+$('#drop').addEventListener('drop',e=>readFile(e.dataTransfer.files[0]));$('#file').onchange=e=>readFile(e.target.files[0]);
+const iso=v=>{if(typeof v==='number'){const d=new Date(Math.round((v-25569)*864e5));return d.toISOString().slice(0,10);}const s=String(v).trim();const m=s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);return m?`${m[1]}-${m[2].padStart(2,'0')}-${m[3].padStart(2,'0')}`:s;};
+function readFile(f){if(!f)return;const m=$('#imsg');m.className='msg';m.textContent='กำลังอ่านไฟล์…';rowsIn=null;$('#igo').disabled=true;
+ const rd=new FileReader();rd.onload=e=>{try{const wb=XLSX.read(new Uint8Array(e.target.result),{type:'array'});
+  const ws=wb.Sheets['ข้อมูลสำหรับ Dashboard']||wb.Sheets[wb.SheetNames.find(n=>n.includes('ข้อมูล'))]||wb.Sheets[wb.SheetNames[0]];
+  const a=XLSX.utils.sheet_to_json(ws,{header:1,raw:true,defval:''});const h=a.findIndex(r=>r.includes('รหัสผู้ป่วย'));if(h<0)throw new Error('ไม่พบแถวหัวตาราง “รหัสผู้ป่วย”');
+  const c0=a[h].indexOf('รหัสผู้ป่วย');rowsIn=a.slice(h+1).filter(r=>String(r[c0]).trim()!=='').map(r=>{const x=r.slice(c0,c0+15);x[3]=iso(x[3]);return x;});
+  if(!rowsIn.length)throw new Error('ไม่พบข้อมูลในไฟล์');fname=f.name;$('#dtxt').textContent='📄 '+f.name;m.className='msg ok';m.textContent=`พบ ${nf(rowsIn.length)} ระเบียน พร้อมนำเข้า`;$('#igo').disabled=false;}
+  catch(err){m.className='msg err';m.textContent='อ่านไฟล์ไม่ได้: '+err.message;}};rd.readAsArrayBuffer(f);}
+$('#igo').onclick=async()=>{if(!rowsIn)return;const m=$('#imsg'),bar=$('#bar'),CH=800;bar.style.display='block';$('#igo').disabled=true;m.className='msg';
+ try{let added=0,url='';for(let i=0;i<rowsIn.length;i+=CH){m.textContent=`กำลังนำเข้า ${nf(Math.min(i+CH,rowsIn.length))}/${nf(rowsIn.length)}…`;
+  const r=await gs('importData',token,rowsIn.slice(i,i+CH),{first:i===0,mode:$('#mode').value,fileName:fname});if(!r.ok)throw new Error(r.msg);added+=r.added;url=r.url;bar.firstElementChild.style.width=Math.min(100,(i+CH)/rowsIn.length*100)+'%';}
+  m.className='msg ok';m.innerHTML=`✅ นำเข้าสำเร็จ ${nf(added)} ระเบียน · <a href="${url}" target="_blank" style="color:var(--cy)">เปิด Google Sheet</a>`;await load0();}
+ catch(e){m.className='msg err';m.textContent=e.message;if(/สิทธิ์|หมดอายุ/.test(e.message)){token=null;adminUI();hide('#mImp');pending=()=>show('#mImp');show('#mLogin');}}
+ $('#igo').disabled=false;};
+adminUI();load();
+</script>
+</body>
+</html>
